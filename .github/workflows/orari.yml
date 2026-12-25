@@ -1,0 +1,46 @@
+name: Aggiorna gli orari
+
+on:
+  schedule:
+    - cron: '20 3 * * *' # ogni notte, ora UTC
+  workflow_dispatch:
+    inputs:
+      forza:
+        description: Pubblica anche se i treni sono molti meno di prima
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: orari
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FORZA: ${{ inputs.forza && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scarica gli orari ufficiali
+        run: python3 -I scarica.py fonti
+      - name: Converte e controlla
+        run: python3 -I orari.py fonti uscita stato.json
+      - name: Pubblica
+        if: hashFiles('uscita/stato.json') != ''
+        run: |
+          gh release view orari >/dev/null 2>&1 ||
+            gh release create orari --title "Orari" --notes "Ultimi orari elaborati, aggiornati ogni notte."
+          # Prima gli orari, poi lo stato: l'app confronta l'impronta e, se non torna, riprova.
+          gh release upload orari uscita/orari.json.gz --clobber
+          gh release upload orari uscita/stato.json --clobber
+          # La modifica giornaliera serve anche a non far spegnere il lavoro dopo 60 giorni.
+          cp uscita/stato.json stato.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stato.json
+          git commit -m "Orari del $(date -u +%F)"
+          git push
