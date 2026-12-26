@@ -1,0 +1,18 @@
+{
+ "versione": 1,
+ "creato": "2026-12-26T10:12:58Z",
+ "impronta": "59c7afd9d1b8ff35c4257c99ec69cb42d5250db9877e3e978f21f141308ab55f",
+ "sha256": "f8cace94f53cf4e6675508c49918e46a82e30f8b086bc3c41e859a67170e91ac",
+ "byte": 305078,
+ "fino": "2027-06-12",
+ "fonti": {
+  "trenitalia": "2026-12-18",
+  "italo": "2026-12-25",
+  "trenord": "2026-12-15"
+ },
+ "treni": {
+  "trenitalia": 5215,
+  "italo": 115,
+  "trenord": 2133
+ }
+}
